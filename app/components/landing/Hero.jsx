@@ -1,346 +1,305 @@
-// "use client";
-
-// import { useRef, useState, useEffect } from "react";
-// import gsap from "gsap";
-
-// const Hero = () => {
-//   const mainVideoRef = useRef(null);
-//   const nextVideoRef = useRef(null);
-//   const miniWrapperRef = useRef(null);
-//   const miniInnerRef = useRef(null);
-//   const tlRef = useRef(null);
-
-//   const [currentIndex, setCurrentIndex] = useState(1);
-//   const [isAnimating, setIsAnimating] = useState(false);
-
-//   const totalVideos = 4;
-//   const nextVideoIndex = (currentIndex % totalVideos) + 1;
-
-//   const videoSrc = (index) => `/videos/hero-${index}.mp4`;
-
-//   // 🔥 Get EXACT visible mini-video polygon (accounts for scale)
-//   const getMiniClipPath = () => {
-//     const el = miniInnerRef.current;
-//     if (!el) return "polygon(0 0, 0 0, 0 0, 0 0)";
-
-//     const rect = el.getBoundingClientRect();
-//     const style = window.getComputedStyle(el);
-//     const matrix = new DOMMatrixReadOnly(style.transform);
-
-//     const scaleX = matrix.a || 1;
-//     const scaleY = matrix.d || 1;
-
-//     const width = rect.width * scaleX;
-//     const height = rect.height * scaleY;
-
-//     const centerX = rect.left + rect.width / 2;
-//     const centerY = rect.top + rect.height / 2;
-
-//     const left = ((centerX - width / 2) / window.innerWidth) * 100;
-//     const right = ((centerX + width / 2) / window.innerWidth) * 100;
-//     const top = ((centerY - height / 2) / window.innerHeight) * 100;
-//     const bottom = ((centerY + height / 2) / window.innerHeight) * 100;
-
-//     return `polygon(
-//       ${left}% ${top}%,
-//       ${right}% ${top}%,
-//       ${right}% ${bottom}%,
-//       ${left}% ${bottom}%
-//     )`;
-//   };
-
-//   const handleMiniVideoClick = () => {
-//     if (isAnimating) return;
-//     setIsAnimating(true);
-
-//     const startClip = getMiniClipPath();
-
-//     tlRef.current = gsap.timeline({
-//       defaults: { ease: "power3.inOut" },
-//       onComplete: () => {
-//         setCurrentIndex(nextVideoIndex);
-//         setIsAnimating(false);
-//       },
-//     });
-
-//     tlRef.current
-//       .set(nextVideoRef.current, {
-//         visibility: "visible",
-//         zIndex: 20,
-//         clipPath: startClip,
-//       })
-//       .to(nextVideoRef.current, {
-//         clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-//         duration: 1.2,
-//         ease: "power3.inOut",
-//       });
-//   };
-
-//   // Reset next video after transition
-//   useEffect(() => {
-//     if (!nextVideoRef.current) return;
-
-//     gsap.set(nextVideoRef.current, {
-//       visibility: "hidden",
-//       zIndex: 5,
-//       clipPath: "polygon(0 0, 0 0, 0 0, 0 0)",
-//     });
-//   }, [currentIndex]);
-
-//   return (
-//     <section className="relative h-screen w-screen overflow-hidden">
-//       {/* VIDEO STACK */}
-//       <div className="absolute inset-0 overflow-hidden">
-//         {/* MAIN VIDEO */}
-//         <video
-//           ref={mainVideoRef}
-//           src={videoSrc(currentIndex)}
-//           autoPlay
-//           muted
-//           loop
-//           playsInline
-//           preload="auto"
-//           className="absolute inset-0 z-10 h-full w-full object-cover"
-//         />
-
-//         {/* NEXT VIDEO (ANIMATED) */}
-//         <video
-//           ref={nextVideoRef}
-//           src={videoSrc(nextVideoIndex)}
-//           autoPlay
-//           muted
-//           loop
-//           playsInline
-//           preload="auto"
-//           className="absolute inset-0 h-full w-full object-cover"
-//         />
-//       </div>
-
-//       {/* MINI PREVIEW (HOVER SCALE PRESERVED) */}
-//       <div
-//         ref={miniWrapperRef}
-//         onClick={handleMiniVideoClick}
-//         className="absolute top-[55%] left-1/2 z-50 size-64 -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-2xl max-md:size-52"
-//       >
-//         <div
-//           ref={miniInnerRef}
-//           className="origin-center scale-50 opacity-0 transition-all duration-250 ease-in hover:scale-100 hover:opacity-100"
-//         >
-//           <video
-//             src={videoSrc(nextVideoIndex)}
-//             autoPlay
-//             muted
-//             loop
-//             playsInline
-//             preload="auto"
-//             className="size-full object-cover object-center"
-//           />
-//         </div>
-//       </div>
-
-//       {/* TOP CONTENT */}
-//       <div className="absolute left-0 top-4 z-30 px-5 text-white md:px-10">
-//         <h1 className="mt-2 text-5xl font-black uppercase font-heading md:text-[5vw]">
-//           Velocity
-//         </h1>
-//         <p className="max-w-[25ch] text-xl font-medium md:text-2xl font-body lg:text-3xl">
-//           Experience the thrill of engineering and speed
-//         </p>
-//       </div>
-
-//       {/* BOTTOM CONTENT */}
-//       <div className="absolute bottom-5 right-0 z-30 text-white font-heading px-8 md:px-10">
-//         <h1 className="text-5xl font-black uppercase md:text-[5vw] max-md:text-4xl">
-//           Precision
-//         </h1>
-//       </div>
-//     </section>
-//   );
-// };
-
-// export default Hero;
 "use client";
+import React, { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { Flip } from "gsap/Flip";
+import { SplitText } from "gsap/SplitText";
 
-import { useRef, useState, useEffect } from "react";
-import gsap from "gsap";
+gsap.registerPlugin(Flip, SplitText);
 
-const Hero = () => {
-  const mainVideoRef = useRef(null);
-  const nextVideoRef = useRef(null);
-  const miniWrapperRef = useRef(null);
-  const miniInnerRef = useRef(null);
-  const tlRef = useRef(null);
-
-  const [currentIndex, setCurrentIndex] = useState(1);
-  const [isAnimating, setIsAnimating] = useState(false);
-
-  const totalVideos = 4;
-  const nextVideoIndex = (currentIndex % totalVideos) + 1;
-
-  const videoSrc = (index) => `/videos/hero-${index}.mp4`;
-
-  const getMiniClipPath = () => {
-    const el = miniInnerRef.current;
-    if (!el) return "polygon(0 0, 0 0, 0 0, 0 0)";
-
-    const rect = el.getBoundingClientRect();
-    const style = window.getComputedStyle(el);
-    const matrix = new DOMMatrixReadOnly(style.transform);
-
-    const scaleX = matrix.a || 1;
-    const scaleY = matrix.d || 1;
-
-    const width = rect.width * scaleX;
-    const height = rect.height * scaleY;
-
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    const left = ((centerX - width / 2) / window.innerWidth) * 100;
-    const right = ((centerX + width / 2) / window.innerWidth) * 100;
-    const top = ((centerY - height / 2) / window.innerHeight) * 100;
-    const bottom = ((centerY + height / 2) / window.innerHeight) * 100;
-
-    return `polygon(
-      ${left}% ${top}%,
-      ${right}% ${top}%,
-      ${right}% ${bottom}%,
-      ${left}% ${bottom}%
-    )`;
-  };
-
-  const handleMiniVideoClick = () => {
-    if (isAnimating) return;
-    setIsAnimating(true);
-
-    const startClip = getMiniClipPath();
-
-    tlRef.current = gsap.timeline({
-      defaults: { ease: "power3.inOut" },
-      onComplete: () => {
-        setCurrentIndex(nextVideoIndex);
-        setIsAnimating(false);
-      },
-    });
-
-    tlRef.current
-      .set(nextVideoRef.current, {
-        visibility: "visible",
-        zIndex: 20,
-        clipPath: startClip,
-      })
-      .to(nextVideoRef.current, {
-        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-        duration: 1.2,
-        ease: "power3.inOut",
-      });
-  };
+const VantaHero = () => {
+  const containerRef = useRef(null);
+  const curtainRef = useRef(null);
+  const counterWrapRef = useRef(null);
+  const counterNumberRef = useRef(null);
 
   useEffect(() => {
-    if (!nextVideoRef.current) return;
+    // 1. STRICTOR SCROLL LOCK
+    // Prevents both overflow and touch/wheel interactions
+    const preventDefault = (e) => e.preventDefault();
+    document.body.style.overflow = "hidden";
+    window.addEventListener("wheel", preventDefault, { passive: false });
+    window.addEventListener("touchmove", preventDefault, { passive: false });
 
-    gsap.set(nextVideoRef.current, {
-      visibility: "hidden",
-      zIndex: 5,
-      clipPath: "polygon(0 0, 0 0, 0 0, 0 0)",
-    });
-  }, [currentIndex]);
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          // UNLOCK SCROLL
+          document.body.style.overflow = "auto";
+          window.removeEventListener("wheel", preventDefault);
+          window.removeEventListener("touchmove", preventDefault);
+        },
+      });
+
+      // Split Text setup
+      const childSplit = new SplitText(".split-text", {
+        type: "lines",
+        linesClass: "lineChild",
+      });
+      new SplitText(".split-text", { type: "lines", linesClass: "lineParent" });
+
+      // Initial States
+      gsap.set(".img-card", { scale: 0, opacity: 0 });
+      gsap.set(".lineChild", { yPercent: 100 });
+      gsap.set(".divider-h", { scaleX: 0 });
+      gsap.set(".divider-v", { scaleY: 0 });
+
+      // 2. Counter Animation (001 - 100)
+      const counterVal = { value: 1 };
+      tl.to(counterVal, {
+        value: 100,
+        duration: 2.5,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          if (counterNumberRef.current) {
+            counterNumberRef.current.innerText = Math.floor(counterVal.value)
+              .toString()
+              .padStart(3, "0");
+          }
+        },
+      });
+
+      // 3. Counter Exit (-X) and Curtain Exit (-Y)
+      tl.to(counterWrapRef.current, {
+        x: "110vw",
+        duration: 1.2,
+        ease: "power4.inOut",
+      })
+        .to(
+          curtainRef.current,
+          {
+            yPercent: -100,
+            duration: 1.2,
+            ease: "power4.inOut",
+          },
+          "-=1"
+        )
+
+        // 4. Image Entrance pop-in from center
+        .to(
+          ".img-card",
+          {
+            scale: 1,
+            opacity: 1,
+            stagger: 0.1,
+            duration: 0.8,
+            ease: "back.out(1.5)",
+          },
+          "-=0.2"
+        )
+
+        // 5. Flip Transition to Desktop/Mobile Grid
+        .add(() => {
+          const state = Flip.getState(".img-card");
+          document
+            .querySelector(".images-container")
+            .classList.add("animated-grid");
+
+          Flip.from(state, {
+            duration: 1.4,
+            stagger: 0.05,
+            ease: "power4.inOut",
+            absolute: true,
+          });
+        })
+
+        // 6. Final UI Reveals
+        .to(".divider-v", { scaleY: 1, duration: 1, stagger: 0.2 }, "-=0.5")
+        .to(".divider-h", { scaleX: 1, duration: 1, stagger: 0.2 }, "-=1")
+        .to(
+          ".lineChild",
+          {
+            yPercent: 0,
+            stagger: 0.04,
+            duration: 1,
+            ease: "power4.out",
+          },
+          "-=0.8"
+        );
+    }, containerRef);
+
+    return () => {
+      ctx.revert();
+      window.removeEventListener("wheel", preventDefault);
+      window.removeEventListener("touchmove", preventDefault);
+      document.body.style.overflow = "auto";
+    };
+  }, []);
+
+  const imageUrls = [
+    "https://images.unsplash.com/photo-1519681393784-d120267933ba",
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
+    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e",
+  ];
 
   return (
-    <section className="relative h-screen w-screen overflow-hidden">
-      {/* NAV */}
-      <nav className="absolute top-4 left-1/2 z-50 w-[92%] -translate-x-1/2 rounded-full border border-white/15 bg-black/30 px-6 py-3 backdrop-blur-md md:w-[88%]">
-        <div className="flex items-center justify-between text-white font-heading">
-          <span className="text-lg font-black uppercase tracking-wider">
-            Velocity
-          </span>
+    <main
+      ref={containerRef}
+      className="relative w-full h-screen bg-[#0f0f0f] overflow-hidden font-sans text-[#e5e5e5]"
+    >
+      {/* 100% Top-Layer Curtain */}
+      <div
+        ref={curtainRef}
+        className="fixed inset-0 bg-black z-[100] pointer-events-none overflow-hidden"
+      >
+        <div
+          ref={counterWrapRef}
+          className="absolute bottom-6 right-6 md:bottom-15 md:right-10 flex h-16 md:h-24 overflow-hidden text-6xl md:text-9xl font-bold italic leading-none text-white"
+        >
+          <div ref={counterNumberRef}>001</div>
+        </div>
+      </div>
 
-          <ul className="hidden items-center gap-8 text-sm font-semibold md:flex">
-            <li className="cursor-pointer opacity-80 transition hover:opacity-100">
-              Models
-            </li>
-            <li className="cursor-pointer opacity-80 transition hover:opacity-100">
-              Engineering
-            </li>
-            <li className="cursor-pointer opacity-80 transition hover:opacity-100">
-              Performance
-            </li>
-            <li className="cursor-pointer opacity-80 transition hover:opacity-100">
-              Contact
-            </li>
-          </ul>
+      <div className="hero-bg absolute inset-0 bg-[#1a1a1a] origin-bottom z-0" />
 
-          <button className="rounded-full bg-white px-5 py-2 text-sm font-bold uppercase tracking-wide text-black transition hover:scale-105">
-            Drive
-          </button>
+      {/* Sidebar - Desktop Only */}
+      <div className="absolute left-0 top-0 h-full w-20 hidden lg:flex flex-col items-center py-10 z-20">
+        <div className="divider-v w-[1px] h-full bg-white/20 origin-top" />
+      </div>
+
+      {/* Nav */}
+      <nav className="absolute top-0 w-full flex justify-between items-center px-6 md:px-12 py-6 md:py-10 z-20">
+        <div className="split-text font-medium uppercase tracking-tighter text-[10px] md:text-sm">
+          Edition 2025
+        </div>
+        <div className="hidden md:flex gap-8 lg:gap-12">
+          <div className="split-text text-sm">Work</div>
+          <div className="split-text text-sm">Studio</div>
+          <div className="split-text text-sm">News</div>
+        </div>
+        <div className="split-text font-medium text-[10px] md:text-sm">
+          Contact
         </div>
       </nav>
 
-      {/* VIDEO STACK */}
-      <div className="absolute inset-0 overflow-hidden">
-        <video
-          ref={mainVideoRef}
-          src={videoSrc(currentIndex)}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className="absolute inset-0 z-10 h-full w-full object-cover"
-        />
+      <div className="divider-h absolute top-20 md:top-28 left-6 lg:left-32 right-6 md:right-12 h-[1px] bg-white/20 origin-left z-20" />
 
-        <video
-          ref={nextVideoRef}
-          src={videoSrc(nextVideoIndex)}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      </div>
-
-      {/* MINI PREVIEW */}
-      <div
-        ref={miniWrapperRef}
-        onClick={handleMiniVideoClick}
-        className="absolute top-[55%] left-1/2 z-50 size-64 -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-2xl max-md:size-52"
-      >
-        <div
-          ref={miniInnerRef}
-          className="origin-center scale-50 opacity-0 transition-all duration-250 ease-in hover:scale-100 hover:opacity-100"
-        >
-          <video
-            src={videoSrc(nextVideoIndex)}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            className="size-full object-cover object-center"
-          />
+      {/* Responsive Hero Header */}
+      <header className="absolute top-1/4 md:top-1/3 left-6 lg:left-40 z-10 w-full pr-12">
+        <h1 className="split-text text-5xl sm:text-7xl md:text-9xl lg:text-[12vw] font-bold leading-[0.85] tracking-tighter uppercase">
+          Showreel
+        </h1>
+        <div className="mt-8 md:mt-12 flex flex-col md:flex-row gap-8 md:gap-24">
+          <div className="max-w-[280px] md:max-w-xs">
+            <div className="divider-h h-[1px] bg-white/20 origin-left mb-4" />
+            <p className="split-text text-[9px] md:text-xs uppercase opacity-60 tracking-widest">
+              Visual Experience
+            </p>
+            <p className="split-text mt-3 text-sm md:text-base leading-relaxed">
+              Digital craftsmanship driven by passion and motion geometry.
+            </p>
+          </div>
         </div>
+      </header>
+
+      {/* Images Container */}
+      <div className="images-container absolute inset-0 pointer-events-none z-0 flex items-center justify-center">
+        {imageUrls.map((url, i) => (
+          <div
+            key={i}
+            className="img-card absolute w-32 h-44 sm:w-48 sm:h-64 md:w-64 md:h-80 overflow-hidden rounded-lg shadow-2xl"
+          >
+            <img
+              src={`${url}?auto=format&fit=crop&q=80&w=600`}
+              alt="landscape"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        ))}
       </div>
 
-      {/* TOP CONTENT */}
-      <div className="absolute left-0 top-18 z-30 px-5 text-white md:px-10">
-        <h1 className="mt-2 text-5xl font-black uppercase font-heading md:text-[5vw]">
-          Velocity
-        </h1>
-        <p className="max-w-[25ch] text-xl font-medium md:text-2xl font-body lg:text-3xl">
-          Experience the thrill of engineering and speed
-        </p>
-      </div>
+      {/* Footer Info */}
+      <footer className="absolute bottom-8 left-6 lg:left-40 z-20">
+        <div className="split-text text-[9px] md:text-xs uppercase opacity-50 tracking-widest mb-1 md:mb-2">
+          Scroll to explore
+        </div>
+        <div className="split-text text-sm md:text-lg font-medium">
+          Next Generation Web Design
+        </div>
+      </footer>
 
-      {/* BOTTOM CONTENT */}
-      <div className="absolute bottom-5 right-0 z-30 px-8 text-white font-heading md:px-10">
-        <h1 className="text-5xl font-black uppercase md:text-[5vw] max-md:text-4xl">
-          Precision
-        </h1>
-      </div>
-    </section>
+      <style jsx global>{`
+        .lineParent {
+          overflow: hidden;
+        }
+
+        /* The Initial Stack Position */
+        .img-card {
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+        }
+
+        /* Responsive Grid logic - Keeps your desktop logic but fixes mobile */
+        @media (max-width: 768px) {
+          .animated-grid .img-card:nth-child(1) {
+            top: 15%;
+            left: 80%;
+            transform: rotate(8deg) scale(0.8);
+          }
+          .animated-grid .img-card:nth-child(2) {
+            top: 70%;
+            left: 85%;
+            transform: rotate(-5deg) scale(0.8);
+          }
+          .animated-grid .img-card:nth-child(3) {
+            top: 85%;
+            left: 45%;
+            transform: rotate(3deg) scale(0.8);
+          }
+          .animated-grid .img-card:nth-child(4) {
+            top: 10%;
+            left: 20%;
+            transform: rotate(-8deg) scale(0.8);
+          }
+          .animated-grid .img-card:nth-child(5) {
+            top: 50%;
+            left: 10%;
+            transform: rotate(5deg) scale(0.8);
+          }
+          .animated-grid .img-card:nth-child(6) {
+            top: 75%;
+            left: 15%;
+            transform: rotate(-4deg) scale(0.8);
+          }
+        }
+
+        @media (min-width: 769px) {
+          .animated-grid .img-card:nth-child(1) {
+            top: 15%;
+            left: 70%;
+            transform: rotate(5deg);
+          }
+          .animated-grid .img-card:nth-child(2) {
+            top: 55%;
+            left: 80%;
+            transform: rotate(-3deg);
+          }
+          .animated-grid .img-card:nth-child(3) {
+            top: 75%;
+            left: 40%;
+            transform: rotate(2deg);
+          }
+          .animated-grid .img-card:nth-child(4) {
+            top: 10%;
+            left: 20%;
+            transform: rotate(-5deg);
+          }
+          .animated-grid .img-card:nth-child(5) {
+            top: 40%;
+            left: 10%;
+            transform: rotate(4deg);
+          }
+          .animated-grid .img-card:nth-child(6) {
+            top: 65%;
+            left: 15%;
+            transform: rotate(-2deg);
+          }
+        }
+      `}</style>
+    </main>
   );
 };
 
-export default Hero;
+export default VantaHero;
