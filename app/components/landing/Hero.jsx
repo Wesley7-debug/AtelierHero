@@ -1,305 +1,255 @@
+// export default function Hero() {
+//   return (
+//     <main className="relative h-dvh w-full overflow-hidden bg-black text-white">
+//       {/* Background Video */}
+//       <video
+//         autoPlay
+//         loop
+//         muted
+//         playsInline
+//         className="absolute inset-0 h-full w-full object-cover"
+//       >
+//         <source src="/videos/hero.mp4" type="video/mp4" />
+//       </video>
+
+//       {/* Dark overlay */}
+//       <div className="absolute inset-0 bg-black/35 z-10" />
+
+//       {/* Header */}
+//       <nav className="relative z-30 flex justify-between px-6 pt-6 md:px-12 md:pt-10">
+//         <div className="bg-white px-4 py-2">
+//           <span className="block text-2xl md:text-3xl font-black tracking-tight text-black">
+//             R<sup className="ml-0.5 text-[10px] md:text-xs align-super">®</sup>
+//           </span>
+//         </div>
+
+//         <button className="bg-white p-3 text-black">
+//           <svg
+//             width="22"
+//             height="16"
+//             className="md:w-[26px] md:h-[18px]"
+//             viewBox="0 0 26 18"
+//             fill="none"
+//           >
+//             <path
+//               d="M0 2H26M0 9H26M0 16H26"
+//               stroke="currentColor"
+//               strokeWidth="2.5"
+//             />
+//           </svg>
+//         </button>
+//       </nav>
+
+//       {/* Content Section - Adjusted for bottom alignment on mobile */}
+//       <section className="relative z-20 flex h-[calc(100dvh-100px)] flex-col justify-end px-6 pb-24 md:h-auto md:mt-[13vh] md:block md:px-12 md:pb-0">
+//         {/* Paragraph */}
+//         <p className="max-w-[240px] text-[18px] leading-[1.2] md:max-w-[270px] md:text-[17px] md:leading-[1.25]">
+//           We design visual identities that cut through the noise and make brands
+//           unforgettable.
+//         </p>
+
+//         {/* Headline */}
+//         <div className="relative mt-4 md:mt-6">
+//           <h1 className="font-bebas uppercase tracking-[-0.05em] text-[40vw] leading-[0.8] md:text-[35vw] md:leading-[0.85]">
+//             Bold
+//           </h1>
+
+//           {/* Script overlay - Adjusted position for mobile layout */}
+//           <span className="absolute left-[10vw] top-[-10%] font-script text-brand-mint text-[56px] italic md:left-[12vw] md:top-[35%] md:text-[110px]">
+//             ideas
+//           </span>
+//         </div>
+//       </section>
+
+//       {/* Scroll Indicator */}
+//       <div className="absolute bottom-8 right-8 z-30 md:bottom-12 md:right-12">
+//         <svg
+//           width="20"
+//           height="54"
+//           className="md:w-[24px] md:h-[64px]"
+//           viewBox="0 0 24 64"
+//           fill="none"
+//         >
+//           <path
+//             d="M12 0V56M12 56L5 49M12 56L19 49"
+//             stroke="white"
+//             strokeWidth="1.5"
+//           />
+//         </svg>
+//       </div>
+//     </main>
+//   );
+// }
+
 "use client";
-import React, { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { Flip } from "gsap/Flip";
-import { SplitText } from "gsap/SplitText";
+import { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { SplitText } from "gsap/SplitText"; // Assuming Club GSAP
 
-gsap.registerPlugin(Flip, SplitText);
+gsap.registerPlugin(SplitText);
 
-const VantaHero = () => {
-  const containerRef = useRef(null);
-  const curtainRef = useRef(null);
-  const counterWrapRef = useRef(null);
-  const counterNumberRef = useRef(null);
+export default function ImpactHero() {
+  const container = useRef(null);
+  const videoRef = useRef(null);
+  const pRef = useRef(null);
+  const ideasRef = useRef(null);
+  const boldRef = useRef(null);
+  const arrowRef = useRef(null);
+  const navRef = useRef(null);
 
-  useEffect(() => {
-    // 1. STRICTOR SCROLL LOCK
-    // Prevents both overflow and touch/wheel interactions
-    const preventDefault = (e) => e.preventDefault();
-    document.body.style.overflow = "hidden";
-    window.addEventListener("wheel", preventDefault, { passive: false });
-    window.addEventListener("touchmove", preventDefault, { passive: false });
+  useGSAP(
+    () => {
+      const tl = gsap.timeline({ defaults: { ease: "power4.inOut" } });
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        onComplete: () => {
-          // UNLOCK SCROLL
-          document.body.style.overflow = "auto";
-          window.removeEventListener("wheel", preventDefault);
-          window.removeEventListener("touchmove", preventDefault);
-        },
+      // 1. Initial State
+      gsap.set([ideasRef.current, boldRef.current, pRef.current], {
+        opacity: 1,
       });
 
-      // Split Text setup
-      const childSplit = new SplitText(".split-text", {
-        type: "lines",
-        linesClass: "lineChild",
-      });
-      new SplitText(".split-text", { type: "lines", linesClass: "lineParent" });
+      const pSplit = new SplitText(pRef.current, { type: "words" });
+      const ideasSplit = new SplitText(ideasRef.current, { type: "chars" });
+      const boldSplit = new SplitText(boldRef.current, { type: "chars" });
 
-      // Initial States
-      gsap.set(".img-card", { scale: 0, opacity: 0 });
-      gsap.set(".lineChild", { yPercent: 100 });
-      gsap.set(".divider-h", { scaleX: 0 });
-      gsap.set(".divider-v", { scaleY: 0 });
+      // Set initial positions for splits
+      gsap.set(ideasSplit.chars, { y: -200, opacity: 0 });
+      gsap.set(boldSplit.chars, { y: 100, opacity: 0 });
+      gsap.set(navRef.current, { scaleY: 0, transformOrigin: "top" });
+      gsap.set(arrowRef.current, { drawSVG: "0%" }); // Requires DrawSVGPlugin or manual strokeDash
 
-      // 2. Counter Animation (001 - 100)
-      const counterVal = { value: 1 };
-      tl.to(counterVal, {
-        value: 100,
-        duration: 2.5,
-        ease: "power2.inOut",
-        onUpdate: () => {
-          if (counterNumberRef.current) {
-            counterNumberRef.current.innerText = Math.floor(counterVal.value)
-              .toString()
-              .padStart(3, "0");
-          }
-        },
-      });
-
-      // 3. Counter Exit (-X) and Curtain Exit (-Y)
-      tl.to(counterWrapRef.current, {
-        x: "110vw",
-        duration: 1.2,
-        ease: "power4.inOut",
+      // 2. The Animation Sequence
+      tl.to(videoRef.current, {
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+        duration: 1.8,
+        ease: "expo.inOut",
+        startAt: { clipPath: "polygon(45% 45%, 55% 45%, 55% 55%, 45% 55%)" },
       })
-        .to(
-          curtainRef.current,
+        .to(navRef.current, { scaleY: 1, duration: 1.4, delay: 0.8 }, "<0.5")
+        .from(
+          pSplit.words,
           {
-            yPercent: -100,
-            duration: 1.2,
-            ease: "power4.inOut",
-          },
-          "-=1"
-        )
-
-        // 4. Image Entrance pop-in from center
-        .to(
-          ".img-card",
-          {
-            scale: 1,
-            opacity: 1,
-            stagger: 0.1,
-            duration: 0.8,
-            ease: "back.out(1.5)",
-          },
-          "-=0.2"
-        )
-
-        // 5. Flip Transition to Desktop/Mobile Grid
-        .add(() => {
-          const state = Flip.getState(".img-card");
-          document
-            .querySelector(".images-container")
-            .classList.add("animated-grid");
-
-          Flip.from(state, {
-            duration: 1.4,
+            opacity: 0,
+            y: 10,
             stagger: 0.05,
-            ease: "power4.inOut",
-            absolute: true,
-          });
-        })
-
-        // 6. Final UI Reveals
-        .to(".divider-v", { scaleY: 1, duration: 1, stagger: 0.2 }, "-=0.5")
-        .to(".divider-h", { scaleX: 1, duration: 1, stagger: 0.2 }, "-=1")
-        .to(
-          ".lineChild",
-          {
-            yPercent: 0,
-            stagger: 0.04,
-            duration: 1,
-            ease: "power4.out",
+            duration: 0.8,
           },
-          "-=0.8"
+          "<"
+        )
+
+        // 4. Reveal "ideas" (blue mint)
+        .to(
+          ideasSplit.chars,
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.4,
+            duration: 1.2,
+            ease: "back.out(1.7)",
+          },
+          "< 0.3"
+        )
+
+        // 5. Reveal "Bold" (H1) with 1s delay after ideas
+        .to(
+          boldSplit.chars,
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.32,
+            duration: 1,
+            ease: "expo.out",
+          },
+          "< 1"
+        )
+
+        // 6. Draw Arrow (starts after 'l' in bold animates)
+        // We target a specific index or just offset the start
+        .fromTo(
+          arrowRef.current,
+          { strokeDasharray: 100, strokeDashoffset: 100 },
+          { strokeDashoffset: 0, duration: 1, ease: "power2.out" },
+          "<0.5"
         );
-    }, containerRef);
-
-    return () => {
-      ctx.revert();
-      window.removeEventListener("wheel", preventDefault);
-      window.removeEventListener("touchmove", preventDefault);
-      document.body.style.overflow = "auto";
-    };
-  }, []);
-
-  const imageUrls = [
-    "https://images.unsplash.com/photo-1519681393784-d120267933ba",
-    "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
-    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
-    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b",
-    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e",
-  ];
+    },
+    { scope: container }
+  );
 
   return (
     <main
-      ref={containerRef}
-      className="relative w-full h-screen bg-[#0f0f0f] overflow-hidden font-sans text-[#e5e5e5]"
+      ref={container}
+      className="relative h-dvh w-full overflow-hidden bg-black text-white"
     >
-      {/* 100% Top-Layer Curtain */}
-      <div
-        ref={curtainRef}
-        className="fixed inset-0 bg-black z-[100] pointer-events-none overflow-hidden"
+      {/* Background Video */}
+      <video
+        ref={videoRef}
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ clipPath: "polygon(45% 45%, 55% 45%, 55% 55%, 45% 55%)" }}
       >
-        <div
-          ref={counterWrapRef}
-          className="absolute bottom-6 right-6 md:bottom-15 md:right-10 flex h-16 md:h-24 overflow-hidden text-6xl md:text-9xl font-bold italic leading-none text-white"
-        >
-          <div ref={counterNumberRef}>001</div>
-        </div>
-      </div>
+        <source src="/videos/hero.mp4" type="video/mp4" />
+      </video>
 
-      <div className="hero-bg absolute inset-0 bg-[#1a1a1a] origin-bottom z-0" />
+      <div className="absolute inset-0 bg-black/35 z-10" />
 
-      {/* Sidebar - Desktop Only */}
-      <div className="absolute left-0 top-0 h-full w-20 hidden lg:flex flex-col items-center py-10 z-20">
-        <div className="divider-v w-[1px] h-full bg-white/20 origin-top" />
-      </div>
-
-      {/* Nav */}
-      <nav className="absolute top-0 w-full flex justify-between items-center px-6 md:px-12 py-6 md:py-10 z-20">
-        <div className="split-text font-medium uppercase tracking-tighter text-[10px] md:text-sm">
-          Edition 2025
+      {/* Header */}
+      <nav
+        ref={navRef}
+        className="relative z-30 flex justify-between px-6 pt-6 md:px-12 md:pt-10"
+      >
+        <div className="bg-white px-4 py-2">
+          <span className="block text-2xl md:text-3xl font-black tracking-tight text-black">
+            R<sup className="ml-0.5 text-[10px] md:text-xs align-super">®</sup>
+          </span>
         </div>
-        <div className="hidden md:flex gap-8 lg:gap-12">
-          <div className="split-text text-sm">Work</div>
-          <div className="split-text text-sm">Studio</div>
-          <div className="split-text text-sm">News</div>
-        </div>
-        <div className="split-text font-medium text-[10px] md:text-sm">
-          Contact
-        </div>
+        <button className="bg-white p-3 text-black">
+          <svg width="22" height="16" viewBox="0 0 26 18" fill="none">
+            <path
+              d="M0 2H26M0 9H26M0 16H26"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            />
+          </svg>
+        </button>
       </nav>
 
-      <div className="divider-h absolute top-20 md:top-28 left-6 lg:left-32 right-6 md:right-12 h-[1px] bg-white/20 origin-left z-20" />
+      <section className="relative z-20 flex h-[calc(100dvh-100px)] flex-col justify-end px-6 pb-24 md:h-auto md:mt-[13vh] md:block md:px-12 md:pb-0">
+        <p
+          ref={pRef}
+          className="max-w-[240px] text-[18px] leading-[1.2] md:max-w-[270px] md:text-[17px] md:leading-[1.25] opacity-0"
+        >
+          We design visual identities that cut through the noise and make brands
+          unforgettable.
+        </p>
 
-      {/* Responsive Hero Header */}
-      <header className="absolute top-1/4 md:top-1/3 left-6 lg:left-40 z-10 w-full pr-12">
-        <h1 className="split-text text-5xl sm:text-7xl md:text-9xl lg:text-[12vw] font-bold leading-[0.85] tracking-tighter uppercase">
-          Showreel
-        </h1>
-        <div className="mt-8 md:mt-12 flex flex-col md:flex-row gap-8 md:gap-24">
-          <div className="max-w-[280px] md:max-w-xs">
-            <div className="divider-h h-[1px] bg-white/20 origin-left mb-4" />
-            <p className="split-text text-[9px] md:text-xs uppercase opacity-60 tracking-widest">
-              Visual Experience
-            </p>
-            <p className="split-text mt-3 text-sm md:text-base leading-relaxed">
-              Digital craftsmanship driven by passion and motion geometry.
-            </p>
-          </div>
-        </div>
-      </header>
-
-      {/* Images Container */}
-      <div className="images-container absolute inset-0 pointer-events-none z-0 flex items-center justify-center">
-        {imageUrls.map((url, i) => (
-          <div
-            key={i}
-            className="img-card absolute w-32 h-44 sm:w-48 sm:h-64 md:w-64 md:h-80 overflow-hidden rounded-lg shadow-2xl"
+        <div className="relative mt-4 md:mt-6">
+          <h1
+            ref={boldRef}
+            className="font-bebas uppercase tracking-[-0.05em] text-[40vw] leading-[0.8] md:text-[35vw] md:leading-[0.85] opacity-0"
           >
-            <img
-              src={`${url}?auto=format&fit=crop&q=80&w=600`}
-              alt="landscape"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        ))}
+            Bold
+          </h1>
+          <span
+            ref={ideasRef}
+            className="absolute left-[10vw] top-[-10%] font-script text-[#98FFED] text-[56px] italic md:left-[12vw] md:top-[35%] md:text-[110px] opacity-0"
+          >
+            ideas
+          </span>
+        </div>
+      </section>
+
+      <div className="absolute bottom-8 right-8 z-30 md:bottom-12 md:right-12">
+        <svg width="20" height="54" viewBox="0 0 24 64" fill="none">
+          <path
+            ref={arrowRef}
+            d="M12 0V56M12 56L5 49M12 56L19 49"
+            stroke="white"
+            strokeWidth="1.5"
+          />
+        </svg>
       </div>
-
-      {/* Footer Info */}
-      <footer className="absolute bottom-8 left-6 lg:left-40 z-20">
-        <div className="split-text text-[9px] md:text-xs uppercase opacity-50 tracking-widest mb-1 md:mb-2">
-          Scroll to explore
-        </div>
-        <div className="split-text text-sm md:text-lg font-medium">
-          Next Generation Web Design
-        </div>
-      </footer>
-
-      <style jsx global>{`
-        .lineParent {
-          overflow: hidden;
-        }
-
-        /* The Initial Stack Position */
-        .img-card {
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-        }
-
-        /* Responsive Grid logic - Keeps your desktop logic but fixes mobile */
-        @media (max-width: 768px) {
-          .animated-grid .img-card:nth-child(1) {
-            top: 15%;
-            left: 80%;
-            transform: rotate(8deg) scale(0.8);
-          }
-          .animated-grid .img-card:nth-child(2) {
-            top: 70%;
-            left: 85%;
-            transform: rotate(-5deg) scale(0.8);
-          }
-          .animated-grid .img-card:nth-child(3) {
-            top: 85%;
-            left: 45%;
-            transform: rotate(3deg) scale(0.8);
-          }
-          .animated-grid .img-card:nth-child(4) {
-            top: 10%;
-            left: 20%;
-            transform: rotate(-8deg) scale(0.8);
-          }
-          .animated-grid .img-card:nth-child(5) {
-            top: 50%;
-            left: 10%;
-            transform: rotate(5deg) scale(0.8);
-          }
-          .animated-grid .img-card:nth-child(6) {
-            top: 75%;
-            left: 15%;
-            transform: rotate(-4deg) scale(0.8);
-          }
-        }
-
-        @media (min-width: 769px) {
-          .animated-grid .img-card:nth-child(1) {
-            top: 15%;
-            left: 70%;
-            transform: rotate(5deg);
-          }
-          .animated-grid .img-card:nth-child(2) {
-            top: 55%;
-            left: 80%;
-            transform: rotate(-3deg);
-          }
-          .animated-grid .img-card:nth-child(3) {
-            top: 75%;
-            left: 40%;
-            transform: rotate(2deg);
-          }
-          .animated-grid .img-card:nth-child(4) {
-            top: 10%;
-            left: 20%;
-            transform: rotate(-5deg);
-          }
-          .animated-grid .img-card:nth-child(5) {
-            top: 40%;
-            left: 10%;
-            transform: rotate(4deg);
-          }
-          .animated-grid .img-card:nth-child(6) {
-            top: 65%;
-            left: 15%;
-            transform: rotate(-2deg);
-          }
-        }
-      `}</style>
     </main>
   );
-};
-
-export default VantaHero;
+}

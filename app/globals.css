@@ -1,79 +1,27 @@
 @import "tailwindcss";
 
-/* ---------- Local Font ---------- */
+/* 1. Register Local Font */
 @font-face {
-  font-family: "BBH Sans Hegarty";
-  src: url("/fonts/BBHSansHegarty-Regular.ttf") format("truetype");
+  font-family: "Bebas Neue";
+  src: url("/fonts/BebasNeue-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
-/* ---------- Theme Tokens ---------- */
-@theme inline {
-  --color-bg: #0f0f0f;
-  --color-fg: #0b0d10;
-  --color-muted: #d6ccff;
+/* 2. Import Script Font from Google */
 
-  /* SMILE – 5 Core Accent Colors */
-  --color-yellow: #ffd84d;
-  --color-blue: #5bc0eb;
-  --color-purple: #5b21b6;
-  --color-pink: #ec4899;
-  --color-mint: #6ee7b7;
+/* 3. Tailwind v4 Theme Configuration */
+@theme {
+  --font-bebas: "Bebas Neue", sans-serif;
+  --font-script: "Playwrite GB S", cursive;
 
-  /* Typography */
-  --font-heading: var(--font-inter);
-  --font-body: var(--font-inter);
-  --font-accent: "BBH Sans Hegarty", system-ui, sans-serif;
-  --font-accent2: "DM sans";
+  /* Color sample from the 'ideas' text in your image */
+  --color-brand-mint: #a3e3d0;
 }
 
-/* ---------- Base Styles ---------- */
-html,
-body {
-  background-color: var(--color-bg);
-  color: var(--color-fg);
-  font-family: var(--font-body);
+:root {
+  background: #000;
+  color: #fff;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-
-/* Selection */
-::selection {
-  background-color: var(--color-yellow);
-  color: #000;
-}
-
-.anim-text .word {
-  display: inline-block;
-  position: relative;
-  margin-right: 0.2rem;
-  margin-bottom: 0.2rem;
-  border-radius: 1rem;
-  padding: 0.1rem 0.2rem;
-  will-change: background-color, opacity;
-  opacity: 0;
-}
-
-.word {
-  padding: 0.5em;
-}
-
-.anim-text .word span {
-  position: relative;
-}
-
-.anim-text .word span.keyword {
-  display: inline-block;
-  width: 100%;
-  height: 100%;
-  border-radius: 1rem;
-}
-
-.anim-text .word.keyword-wrapper {
-  margin: 0 0.4rem 0.2rem 0.2rem;
-}
-.anim-text .word span.word.keyword {
 }
