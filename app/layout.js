@@ -16,8 +16,12 @@ const dmSans = DM_Sans({
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${dmSans.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      className={`${inter.variable} ${dmSans.variable}`}
+      suppressHydrationWarning={true}
+    >
+      <body suppressHydrationWarning={true}>{children}</body>
     </html>
   );
 }

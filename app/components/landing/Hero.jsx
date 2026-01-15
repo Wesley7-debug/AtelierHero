@@ -1,172 +1,499 @@
+// "use client";
+
+// import React, { useEffect, useRef } from "react";
+// import Image from "next/image";
+// import gsap from "gsap";
+// import SplitText from "gsap/SplitText";
+
+// gsap.registerPlugin(SplitText);
+
+// const Hero = () => {
+//   const heroRef = useRef(null);
+
+//   useEffect(() => {
+//     const ctx = gsap.context(() => {
+//       // LINE-BASED SPLITS
+//       const h1Split = new SplitText(".hero-h1", {
+//         type: "lines",
+//         linesClass: "line-mask",
+//       });
+
+//       const pSplit = new SplitText(".hero-p", {
+//         type: "lines",
+//         linesClass: "line-mask",
+//       });
+
+//       // MASK LINES
+//       gsap.set(".line-mask", {
+//         overflow: "hidden",
+//         display: "block",
+//       });
+
+//       // HIDE TEXT INITIALLY (NO FLASH)
+//       gsap.set([h1Split.lines, pSplit.lines], {
+//         y: 120,
+//         opacity: 0,
+//       });
+
+//       // BUTTON
+//       gsap.set(".hero-button", {
+//         scaleX: 0,
+//         transformOrigin: "50% 50%",
+//       });
+
+//       // IMAGE CURTAIN
+//       gsap.set(".hero-image", {
+//         clipPath: "inset(0% 0% 100% 0%)",
+//       });
+
+//       // UI (NAV + BOTTOM)
+//       gsap.set(".hero-ui", { opacity: 0 });
+
+//       const tl = gsap.timeline({
+//         defaults: { ease: "power4.out" },
+//       });
+
+//       // IMAGE REVEAL
+//       tl.to(".hero-image", {
+//         clipPath: "inset(0% 0% 0% 0%)",
+//         duration: 1.6,
+//       });
+
+//       // H1 LINE REVEAL
+//       tl.to(
+//         h1Split.lines,
+//         {
+//           y: 0,
+//           opacity: 1,
+//           duration: 1.1,
+//           stagger: 0.12,
+//         },
+//         "-=1.1"
+//       );
+
+//       // P LINE REVEAL (0.3s AFTER H1 STARTS)
+//       tl.to(
+//         pSplit.lines,
+//         {
+//           y: 0,
+//           opacity: 1,
+//           duration: 1,
+//           stagger: 0.08,
+//         },
+//         "-=0.8"
+//       );
+
+//       // BUTTON EXPAND
+//       tl.to(
+//         ".hero-button",
+//         {
+//           scaleX: 1,
+//           duration: 0.8,
+//           ease: "power3.out",
+//         },
+//         "-=0.4"
+//       );
+
+//       // UI FADE IN
+//       tl.from(
+//         ".hero-ui",
+//         {
+//           opacity: 0,
+//           y: 150,
+//           duration: 0.8,
+//         },
+//         "-=0.6"
+//       );
+//     }, heroRef);
+
+//     return () => ctx.revert();
+//   }, []);
+
+//   return (
+//     <section
+//       ref={heroRef}
+//       className="relative h-screen w-full overflow-hidden bg-black flex items-center justify-center font-sans text-white"
+//     >
+//       {/* Background Image */}
+//       <div className="absolute inset-0 z-0">
+//         <Image
+//           src="/hero2.jpg"
+//           alt="Fashion brand hero background"
+//           fill
+//           priority
+//           className="object-cover hero-image"
+//         />
+//         <div className="absolute inset-0 bg-black/40" />
+//       </div>
+
+//       {/* Top Navigation */}
+//       <nav className="hero-ui absolute top-6 md:top-8 w-full px-6 md:px-12 flex justify-between items-center z-10">
+//         <div className="invisible">
+//           <div className="h-6 w-6" />
+//         </div>
+
+//         <div className="flex flex-col items-center border border-white/40 px-4 py-1 bg-white/10 backdrop-blur-sm">
+//           <span className="text-[10px] tracking-[0.25em] font-semibold uppercase">
+//             Atelier
+//           </span>
+//         </div>
+
+//         <button className="flex flex-col gap-1.5">
+//           <div className="w-6 h-[1px] bg-white" />
+//           <div className="w-6 h-[1px] bg-white" />
+//         </button>
+//       </nav>
+
+//       {/* Center Content */}
+//       <div className="relative z-10 flex flex-col items-center text-center mt-28 md:mt-40 px-6">
+//         <h1 className="hero-h1 text-[clamp(2.4rem,6vw,4.6rem)] font-medium tracking-tight leading-[1.05] max-w-4xl">
+//           Redefining Modern Elegance
+//         </h1>
+
+//         <p className="hero-p mt-4 max-w-xl text-sm md:text-base text-white/80 leading-relaxed">
+//           A curated expression of form, texture, and timeless design crafted for
+//           those who move with intention.
+//         </p>
+
+//         <div className="mt-10 flex flex-col items-center gap-4">
+//           <button className="hero-button group relative flex items-center justify-between bg-white text-black pl-8 pr-2 py-2 rounded-full min-w-[180px] md:min-w-[190px] overflow-hidden">
+//             <span className="text-sm font-semibold tracking-wide uppercase">
+//               Explore Collection
+//             </span>
+//             <div className="bg-black rounded-full p-2 ml-4">
+//               <svg
+//                 width="12"
+//                 height="12"
+//                 viewBox="0 0 24 24"
+//                 fill="none"
+//                 stroke="white"
+//                 strokeWidth="3"
+//               >
+//                 <path d="M9 18l6-6-6-6" />
+//               </svg>
+//             </div>
+//           </button>
+
+//           <span className="text-[10px] uppercase tracking-widest opacity-60">
+//             New season available
+//           </span>
+//         </div>
+//       </div>
+
+//       {/* Bottom Navigation */}
+//       <div className="hero-ui absolute bottom-6 md:bottom-10 w-full px-6 md:px-12 flex justify-between items-end z-10">
+//         {/* Left */}
+//         <div className="flex items-center gap-4 cursor-pointer">
+//           <div className="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center bg-white/10 backdrop-blur-sm">
+//             <svg
+//               width="16"
+//               height="16"
+//               viewBox="0 0 24 24"
+//               fill="none"
+//               stroke="currentColor"
+//               strokeWidth="2"
+//             >
+//               <path d="M15 18l-6-6 6-6" />
+//             </svg>
+//           </div>
+//           <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest">
+//             Previous Drop
+//           </span>
+//         </div>
+
+//         {/* Indicator */}
+//         <div className="hidden sm:flex gap-[2px] h-4 items-end mb-3">
+//           {[1, 2, 3, 4].map((i) => (
+//             <div
+//               key={i}
+//               className={`w-[2px] bg-white/80 ${
+//                 i % 2 === 0 ? "h-full" : "h-1/2"
+//               }`}
+//             />
+//           ))}
+//         </div>
+
+//         {/* Right */}
+//         <div className="flex items-center gap-4 cursor-pointer text-right">
+//           <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest leading-tight">
+//             Next <br /> Editorial
+//           </span>
+//           <div className="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center bg-white/10 backdrop-blur-sm">
+//             <svg
+//               width="16"
+//               height="16"
+//               viewBox="0 0 24 24"
+//               fill="none"
+//               stroke="currentColor"
+//               strokeWidth="2"
+//             >
+//               <path d="M9 18l6-6 6-6" className="rotate-180 origin-center" />
+//             </svg>
+//           </div>
+//         </div>
+//       </div>
+//     </section>
+//   );
+// };
+
+// export default Hero;
 "use client";
-import { useRef } from "react";
+
+import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { SplitText } from "gsap/SplitText"; // Assuming Club GSAP
+import SplitText from "gsap/SplitText";
 
 gsap.registerPlugin(SplitText);
 
-export default function ImpactHero() {
-  const container = useRef(null);
-  const videoRef = useRef(null);
-  const pRef = useRef(null);
-  const ideasRef = useRef(null);
-  const boldRef = useRef(null);
-  const arrowRef = useRef(null);
-  const navRef = useRef(null);
+const AtelierHero = () => {
+  const heroRef = useRef(null);
 
-  useGSAP(
-    () => {
-      const tl = gsap.timeline({ defaults: { ease: "power4.inOut" } });
-
-      // 1. Initial State
-      gsap.set([ideasRef.current, boldRef.current, pRef.current], {
-        opacity: 1,
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // LINE-BASED SPLITS
+      const h1Split = new SplitText(".hero-h1", {
+        type: "lines",
+        linesClass: "line-mask",
       });
 
-      const pSplit = new SplitText(pRef.current, { type: "words" });
-      const ideasSplit = new SplitText(ideasRef.current, { type: "chars" });
-      const boldSplit = new SplitText(boldRef.current, { type: "chars" });
+      const pSplit = new SplitText(".hero-p", {
+        type: "lines",
+        linesClass: "line-mask",
+      });
 
-      // Set initial positions for splits
-      gsap.set(ideasSplit.chars, { y: -200, opacity: 0 });
-      gsap.set(boldSplit.chars, { y: 100, opacity: 0 });
-      gsap.set(navRef.current, { scaleY: 0, transformOrigin: "top" });
-      gsap.set(arrowRef.current, { drawSVG: "0%" }); // Requires DrawSVGPlugin or manual strokeDash
+      // MASK LINES
+      gsap.set(".line-mask", {
+        overflow: "hidden",
+        display: "block",
+      });
 
-      // 2. The Animation Sequence
-      tl.to(videoRef.current, {
-        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-        duration: 1.8,
-        ease: "expo.inOut",
-        startAt: { clipPath: "polygon(45% 45%, 55% 45%, 55% 55%, 45% 55%)" },
-      })
-        .to(navRef.current, { scaleY: 1, duration: 1.4, delay: 0.8 }, "<0.5")
-        .from(
-          pSplit.words,
-          {
-            opacity: 0,
-            y: 10,
-            stagger: 0.05,
-            duration: 0.8,
-          },
-          "<"
-        )
+      // HIDE TEXT INITIALLY
+      gsap.set([h1Split.lines, pSplit.lines], {
+        y: 50,
+        opacity: 0,
+      });
 
-        // 4. Reveal "ideas" (blue mint)
-        .to(
-          ideasSplit.chars,
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.4,
-            duration: 1.2,
-            ease: "back.out(1.7)",
-          },
-          "< 0.3"
-        )
+      // BUTTON
+      gsap.set(".hero-button", {
+        scaleX: 0,
+        transformOrigin: "50% 50%",
+      });
 
-        // 5. Reveal "Bold" (H1) with 1s delay after ideas
-        .to(
-          boldSplit.chars,
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.32,
-            duration: 1,
-            ease: "expo.out",
-          },
-          "< 1"
-        )
+      // IMAGE CURTAIN
+      gsap.set(".hero-image", {
+        clipPath: "inset(0% 0% 100% 0%)",
+      });
 
-        // 6. Draw Arrow (starts after 'l' in bold animates)
-        // We target a specific index or just offset the start
-        .fromTo(
-          arrowRef.current,
-          { strokeDasharray: 100, strokeDashoffset: 100 },
-          { strokeDashoffset: 0, duration: 1, ease: "power2.out" },
-          "<0.5"
-        );
-    },
-    { scope: container }
-  );
+      // HEADER & FOOTER (DIRECTIONAL)
+      gsap.set(".hero-ui-top", {
+        opacity: 0,
+        y: -40,
+      });
+
+      gsap.set(".hero-ui-bottom", {
+        opacity: 0,
+        y: 40,
+      });
+
+      const tl = gsap.timeline({
+        defaults: { ease: "power4.out" },
+      });
+
+      // IMAGE REVEAL
+      tl.to(".hero-image", {
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 1.6,
+      });
+
+      // H1 REVEAL
+      tl.to(
+        h1Split.lines,
+        {
+          y: 0,
+          opacity: 1,
+          duration: 1.1,
+          stagger: 0.12,
+        },
+        "-=1.1"
+      );
+
+      // P REVEAL
+      tl.to(
+        pSplit.lines,
+        {
+          y: 0,
+          opacity: 1,
+          duration: 1,
+          stagger: 0.08,
+        },
+        "-=0.8"
+      );
+
+      // BUTTON
+      tl.to(
+        ".hero-button",
+        {
+          scaleX: 1,
+          duration: 0.8,
+          ease: "power3.out",
+        },
+        "-=0.4"
+      );
+
+      // HEADER SLIDE DOWN
+      tl.to(
+        ".hero-ui-top",
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power3.out",
+        },
+        "-=0.6"
+      );
+
+      // FOOTER SLIDE UP
+      tl.to(
+        ".hero-ui-bottom",
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power3.out",
+        },
+        "-=0.6"
+      );
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <main
-      ref={container}
-      className="relative h-dvh w-full overflow-hidden bg-black text-white"
+    <section
+      ref={heroRef}
+      className="relative h-screen w-full overflow-hidden bg-black flex items-center justify-center font-sans text-white"
     >
-      {/* Background Video */}
-      <video
-        ref={videoRef}
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ clipPath: "polygon(45% 45%, 55% 45%, 55% 55%, 45% 55%)" }}
-      >
-        <source src="/videos/hero.mp4" type="video/mp4" />
-      </video>
+      {/* Background Image */}
+      <div className="absolute inset-0 z-0">
+        <Image
+          src="/hero2.jpg"
+          alt="Fashion brand hero background"
+          fill
+          priority
+          className="object-cover hero-image"
+        />
+        <div className="absolute inset-0 bg-black/40" />
+      </div>
 
-      <div className="absolute inset-0 bg-black/35 z-10" />
+      {/* Top Navigation */}
+      <nav className="hero-ui-top absolute top-6 md:top-8 w-full px-6 md:px-12 flex justify-between items-center z-10">
+        <div className="invisible">
+          <div className="h-6 w-6" />
+        </div>
 
-      {/* Header */}
-      <nav
-        ref={navRef}
-        className="relative z-30 flex justify-between px-6 pt-6 md:px-12 md:pt-10"
-      >
-        <div className="bg-white px-4 py-2">
-          <span className="block text-2xl md:text-3xl font-black tracking-tight text-black">
-            R<sup className="ml-0.5 text-[10px] md:text-xs align-super">®</sup>
+        <div className="flex flex-col items-center border border-white/40 px-4 py-1 bg-white/10 backdrop-blur-sm">
+          <span className="text-[10px] tracking-[0.25em] font-semibold uppercase">
+            Atelier
           </span>
         </div>
-        <button className="bg-white p-3 text-black">
-          <svg width="22" height="16" viewBox="0 0 26 18" fill="none">
-            <path
-              d="M0 2H26M0 9H26M0 16H26"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            />
-          </svg>
+
+        <button className="flex flex-col gap-1.5">
+          <div className="w-6 h-[1px] bg-white" />
+          <div className="w-6 h-[1px] bg-white" />
         </button>
       </nav>
 
-      <section className="relative z-20 flex h-[calc(100dvh-100px)] flex-col justify-end px-6 pb-24 md:h-auto md:mt-[13vh] md:block md:px-12 md:pb-0">
-        <p
-          ref={pRef}
-          className="max-w-[240px] text-[18px] leading-[1.2] md:max-w-[270px] md:text-[17px] md:leading-[1.25] opacity-0"
-        >
-          We design visual identities that cut through the noise and make brands
-          unforgettable.
+      {/* Center Content */}
+      <div className="relative z-10 flex flex-col items-center text-center mt-28 md:mt-40 px-6">
+        <h1 className="hero-h1 font-bebas text-[clamp(2.4rem,6vw,4.6rem)] font-medium tracking-tight leading-[1.05] max-w-4xl">
+          Redefining Modern Elegance
+        </h1>
+
+        <p className="hero-p mt-4 max-w-xl text-sm md:text-base text-white/80 leading-relaxed">
+          A curated expression of form, texture, and timeless design crafted for
+          those who move with intention.
         </p>
 
-        <div className="relative mt-4 md:mt-6">
-          <h1
-            ref={boldRef}
-            className="font-bebas uppercase tracking-[-0.05em] text-[40vw] leading-[0.8] md:text-[35vw] md:leading-[0.85] opacity-0"
-          >
-            Bold
-          </h1>
-          <span
-            ref={ideasRef}
-            className="absolute left-[10vw] top-[-10%] font-script text-[#98FFED] text-[56px] italic md:left-[12vw] md:top-[35%] md:text-[110px] opacity-0"
-          >
-            ideas
+        <div className="mt-10 flex flex-col items-center gap-4">
+          <button className="hero-button group relative flex items-center justify-between bg-white text-black pl-8 pr-2 py-2 rounded-full min-w-[180px] md:min-w-[190px] overflow-hidden">
+            <span className="text-sm font-semibold tracking-wide uppercase">
+              Explore Collection
+            </span>
+            <div className="bg-black rounded-full p-2 ml-4">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                strokeWidth="3"
+              >
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </div>
+          </button>
+
+          <span className=" hero-p text-[10px] uppercase tracking-widest opacity-60">
+            New season available
           </span>
         </div>
-      </section>
-
-      <div className="absolute bottom-8 right-8 z-30 md:bottom-12 md:right-12">
-        <svg width="20" height="54" viewBox="0 0 24 64" fill="none">
-          <path
-            ref={arrowRef}
-            d="M12 0V56M12 56L5 49M12 56L19 49"
-            stroke="white"
-            strokeWidth="1.5"
-          />
-        </svg>
       </div>
-    </main>
+
+      {/* Bottom Navigation */}
+      <div className="hero-ui-bottom absolute bottom-6 md:bottom-10 w-full px-6 md:px-12 flex justify-between items-end z-10">
+        {/* Left */}
+        <div className="flex items-center gap-4 cursor-pointer">
+          <div className="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center bg-white/10 backdrop-blur-sm">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </div>
+          <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest">
+            Previous Drop
+          </span>
+        </div>
+
+        {/* Indicator */}
+        <div className="hidden sm:flex gap-[2px] h-4 items-end mb-3">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className={`w-[2px] bg-white/80 ${
+                i % 2 === 0 ? "h-full" : "h-1/2"
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Right */}
+        <div className="flex items-center gap-4 cursor-pointer text-right">
+          <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest leading-tight">
+            Next <br /> Editorial
+          </span>
+          <div className="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center bg-white/10 backdrop-blur-sm">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M9 18l6-6 6-6" className="rotate-180 origin-center" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
   );
-}
+};
+
+export default AtelierHero;
